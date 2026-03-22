@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: itotdel
+      POSTGRES_PASSWORD: itotdel
+      POSTGRES_DB: itotdel
+    ports:
+      - "5432:5432"
+    volumes:
+      - itotdel_db:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: ./backend
+    environment:
+      DATABASE_URL: postgres://itotdel:itotdel@db:5432/itotdel?sslmode=disable
+      PORT: 8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+
+  web:
+    build:
+      context: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+
+volumes:
+  itotdel_db:
+
